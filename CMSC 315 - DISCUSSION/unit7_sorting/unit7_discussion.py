@@ -1,117 +1,157 @@
+
 """
-===========================================================
-UNIT 7 DISCUSSION: SORTING ALGORITHMS (BUBBLE SORT VS MERGE SORT)
-===========================================================
-
-STUDENT INSTRUCTIONS:
-
-This project explores two fundamental sorting algorithms:
-- Bubble Sort (iterative, comparison-based)
-- Merge Sort (recursive, divide-and-conquer)
-
-Your goal is to demonstrate both your coding ability and your
-understanding of algorithm efficiency and behavior.
+====================================================
+UNIT 7 DISCUSSION: Sorting Algorithms
+====================================================
+Author: Anthony Romero
+Algorithms: Bubble Sort and Merge Sort
+Scenario: Streaming Platform Recommendations
+====================================================
 """
 
-
-def bubble_sort(lst):
-    """
-    TODO (Student):
-    Implement Bubble Sort.
-
-    Requirements:
-    - Create a copy of the original list.
-    - Compare adjacent elements.
-    - Swap elements when they are out of order.
-    - Continue until the list is sorted.
-    - Return the sorted list.
-    - Add meaningful comments.
-
-    """
-    pass
+import time
+import random
 
 
-def merge_sort(lst):
-    """
-    TODO (Student):
-    Implement Merge Sort.
+def bubble_sort(data):
+    # Create a copy to preserve the original dataset.
+    arr = data.copy()
+    n = len(arr)
 
-    Requirements:
-    - Use recursion.
-    - Divide the list into smaller halves.
-    - Sort each half recursively.
-    - Merge the sorted halves together.
-    - Return the sorted list.
-    - Add meaningful comments.
+    # Compare adjacent elements and swap when necessary.
+    for i in range(n):
+        swapped = False
 
-    """
-    pass
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+
+        # Stop early if the list is already sorted.
+        if not swapped:
+            break
+
+    return arr
+
+
+def merge_sort(data):
+    # Base case: empty or single-element lists.
+    if len(data) <= 1:
+        return data.copy()
+
+    # Divide the dataset into two smaller lists.
+    middle = len(data) // 2
+
+    left = merge_sort(data[:middle])
+    right = merge_sort(data[middle:])
+
+    # Combine the sorted halves.
+    return merge(left, right)
 
 
 def merge(left, right):
-    """
-    TODO (Student):
-    Implement the merge step used by Merge Sort.
+    result = []
+    i = 0
+    j = 0
 
-    Requirements:
-    - Compare values from the left and right lists.
-    - Build a new sorted result list.
-    - Append any remaining values.
-    - Return the merged sorted list.
-    - Add meaningful comments.
-    """
-    pass
+    # Compare elements from both sorted lists.
+    while i < len(left) and j < len(right):
+
+        # Choosing the left element when values are equal
+        # preserves the stability of Merge Sort.
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    # Add any remaining elements.
+    result.extend(left[i:])
+    result.extend(right[j:])
+
+    return result
+
+
+def compare_algorithms(data, name):
+    print("\nDataset:", name)
+    print("Original:", data)
+
+    # Measure Bubble Sort execution time.
+    start = time.perf_counter()
+    bubble_result = bubble_sort(data)
+    bubble_time = time.perf_counter() - start
+
+    # Measure Merge Sort execution time.
+    start = time.perf_counter()
+    merge_result = merge_sort(data)
+    merge_time = time.perf_counter() - start
+
+    print("Bubble Sort:", bubble_result)
+    print("Merge Sort:", merge_result)
+
+    print(f"Bubble Sort time: {bubble_time:.8f} seconds")
+    print(f"Merge Sort time: {merge_time:.8f} seconds")
+
+    # Verify that both algorithms sort correctly.
+    assert bubble_result == sorted(data)
+    assert merge_result == sorted(data)
+
+    print("Test result: PASSED")
 
 
 def main():
     print("=== UNIT 7: SORTING ALGORITHMS ===")
 
-    # ===============================
-    # TODO (Student): DATASET #1
-    # ===============================
-    #
-    # Requirements:
-    # 1. Create an unsorted list containing at least 7 values.
-    # 2. Display the original list.
-    # 3. Sort the list using Bubble Sort.
-    # 4. Sort the same list using Merge Sort.
-    # 5. Clearly label and display all results.
+    # Test multiple datasets and edge cases.
+    datasets = {
+        "Random Data": [45, 12, 89, 33, 17],
+        "Already Sorted": [10, 20, 30, 40, 50],
+        "Reverse Sorted": [50, 40, 30, 20, 10],
+        "Duplicate Values": [30, 10, 30, 20, 10],
+        "Empty List": [],
+        "Single Element": [25],
+        "Negative Numbers": [-5, 10, -20, 0, 15]
+    }
 
-    print("\n=== DATASET #1 ===")
-    print("TODO: Create an unsorted dataset and test both sorting algorithms.")
+    for name, data in datasets.items():
+        compare_algorithms(data, name)
 
-    # ===============================
-    # TODO (Student): DATASET #2
-    # ===============================
-    #
-    # Requirements:
-    # 1. Create a second dataset.
-    # 2. Use different values than Dataset #1.
-    # 3. Sort using both algorithms.
-    # 4. Compare the results.
+    # Compare performance using a larger dataset.
+    print("\n=== LARGE DATASET PERFORMANCE ===")
 
-    print("\n=== DATASET #2 ===")
-    print("TODO: Create a second dataset and compare sorting results.")
+    random.seed(42)
+    large_data = [
+        random.randint(1, 10000)
+        for _ in range(5000)
+    ]
 
-    # ===============================
-    # TODO (Student): EDGE CASES
-    # ===============================
-    #
-    # Demonstrate at least two edge cases.
-    #
-    # Example ideas:
-    # - Empty list
-    # - Already sorted list
-    # - Reverse-sorted list
-    # - List with duplicate values
-    # - Single-element list
-    #
-    # Explain what happens in each case.
+    start = time.perf_counter()
+    bubble_result = bubble_sort(large_data)
+    bubble_time = time.perf_counter() - start
 
-    print("\n=== EDGE CASE TESTS ===")
-    print("TODO: Demonstrate and explain edge cases.")
+    start = time.perf_counter()
+    merge_result = merge_sort(large_data)
+    merge_time = time.perf_counter() - start
 
+    assert bubble_result == sorted(large_data)
+    assert merge_result == sorted(large_data)
 
+    print("Dataset size:", len(large_data))
+    print(f"Bubble Sort: {bubble_time:.8f} seconds")
+    print(f"Merge Sort: {merge_time:.8f} seconds")
+    print("Large dataset test: PASSED")
+
+    # Real-world streaming platform example.
+    print("\n=== STREAMING PLATFORM EXAMPLE ===")
+
+    movie_ratings = [85, 92, 76, 98, 88, 92]
+
+    print("Original ratings:", movie_ratings)
+    print("Bubble Sort:", bubble_sort(movie_ratings))
+    print("Merge Sort:", merge_sort(movie_ratings))
+
+    print("\nAll sorting tests completed successfully.")
 
 
 if __name__ == "__main__":
